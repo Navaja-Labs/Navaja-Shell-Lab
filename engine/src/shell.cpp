@@ -1,6 +1,5 @@
 #include "navaja/shell.hpp"
 
-#include <algorithm>
 #include <sstream>
 
 namespace navaja {
@@ -11,7 +10,31 @@ std::vector<std::string> Shell::tokenize(const std::string& input) const {
     std::istringstream stream(input);
     std::vector<std::string> tokens;
     std::string token;
-    while (stream >> token) tokens.push_back(token);
+    char quote = '\0';
+    bool escaping = false;
+
+    for (const char character : input) {
+        if (escaping) {
+            token += character;
+            escaping = false;
+        } else if (character == '\\' && quote != '\'') {
+            escaping = true;
+        } else if ((character == '"' || character == '\'') && (quote == '\0' || quote == character)) {
+            quote = quote == '\0' ? character : '\0';
+        } else if (character == ' ' || character == '\t') {
+            if (quote != '\0') {
+                token += character;
+            } else if (!token.empty()) {
+                tokens.push_back(token);
+                token.clear();
+            }
+        } else {
+            token += character;
+        }
+    }
+
+    if (escaping) token += '\\';
+    if (!token.empty()) tokens.push_back(token);
     return tokens;
 }
 
@@ -20,9 +43,9 @@ std::string Shell::prompt() const {
 }
 
 CommandResult Shell::execute(const std::string& input) {
+    if (input.size() > 4096) return {"shell: command is too long (4096 byte limit)\n", false};
     const auto args = tokenize(input);
     if (args.empty()) return {};
-    history_.push_back(input);
 
     const auto& command = args.front();
     const auto argument = [&args](std::size_t index, const std::string& fallback = {}) {
@@ -31,7 +54,7 @@ CommandResult Shell::execute(const std::string& input) {
 
     if (command == "help") {
         return {"Available commands: help, pwd, ls, cd, mkdir, touch, cat, echo, whoami, uname, clear\n"
-                "All commands run inside the virtual lab. Host commands are never executed."};
+                "All commands run inside the virtual lab. Host commands are never executed.\n"};
     }
     if (command == "pwd") return {filesystem_.working_directory() + "\n"};
     if (command == "whoami") return {username_ + "\n"};
