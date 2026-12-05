@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  cpp:
-    name: C++ core
+  native:
+    name: Native C++ tests
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -23,16 +23,29 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-  frontend:
-    name: TypeScript frontend
+  web:
+    name: WebAssembly and frontend
     runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.74
+          actions-cache-folder: emsdk-cache
+      - name: Build compact WebAssembly engine
+        run: |
+          mkdir -p frontend/public/wasm
+          emcmake cmake -S . -B build-wasm \
+            -DCMAKE_BUILD_TYPE=MinSizeRel \
+            -DNAVAJA_WASM_OUTPUT_DIR="$GITHUB_WORKSPACE/frontend/public/wasm"
+          cmake --build build-wasm --parallel 2
+      - name: Install Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run build
+      - name: Build browser app
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build
