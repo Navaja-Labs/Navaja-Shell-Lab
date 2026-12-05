@@ -106,7 +106,7 @@ const translations = {
   }
 } as const;
 
-let language: "en" | "es" = "en";
+let language: "en" | "es" = "es";
 let shell: ShellInstance | null = null;
 let enginePromise: Promise<ShellInstance> | null = null;
 const MAX_OUTPUT_LINES = 200;
@@ -137,10 +137,10 @@ async function loadEngine(): Promise<ShellInstance> {
   if (!enginePromise) {
     engineStatus.textContent = language === "es" ? "Cargando motor C++…" : "Loading C++ engine…";
     enginePromise = (async () => {
-      const moduleUrl = "/wasm/navaja_shell.js";
+      const moduleUrl = `${import.meta.env.BASE_URL}wasm/navaja_shell.js`;
       const imported = await import(/* @vite-ignore */ moduleUrl) as { default: ModuleFactory };
       const module = await imported.default({
-        locateFile: (path) => `/wasm/${path}`
+        locateFile: (path) => `${import.meta.env.BASE_URL}wasm/${path}`
       });
       shell = new module.Shell();
       engineStatus.textContent = language === "es" ? "Motor C++ listo. Entorno aislado." : "C++ engine ready. Isolated environment.";
@@ -190,4 +190,4 @@ form.addEventListener("submit", async (event) => {
 languageButton.addEventListener("click", () => {
   setLanguage(language === "en" ? "es" : "en");
 });
-setLanguage("en");
+setLanguage("es");
