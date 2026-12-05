@@ -1,9 +1,9 @@
 import "./style.css";
-type View = "files" | "processes" | "users" | "packages" | "scripts" | "themes" | "docs";
-const names: View[] = ["files","processes","users","packages","scripts","themes","docs"];
-const labels: Record<View,string> = {files:"Archivos",processes:"Procesos",users:"Usuarios y permisos",packages:"Paquetes",scripts:"Editor de scripts",themes:"Temas",docs:"Documentación"};
+type View = "sessions" | "files" | "processes" | "users" | "packages" | "scripts" | "themes" | "docs";
+const names: View[] = ["sessions","files","processes","users","packages","scripts","themes","docs"];
+const labels: Record<View,string> = {sessions:"Terminal multipestaña",files:"Archivos",processes:"Procesos",users:"Usuarios y permisos",packages:"Paquetes",scripts:"Editor de scripts",themes:"Temas",docs:"Documentación"};
 let active: View = "files"; let currentPath="/home/student"; let chosenTheme=localStorage.getItem("navaja-theme") || "dark";
-let accounts=[{name:"student",group:"students",permissions:"rwx"}]; const installed=new Set(["coreutils","nano"]);
+let accounts=[{name:"student",group:"students",permissions:"rwx"}]; const installed=new Set(["coreutils","nano"]);\nlet tabs:{id:number;shell:any;log:string}[]=[{id:1,shell:null,log:""}];let selectedTab=1;let nextTab=2;
 const proc=[["1","init","En ejecución","1.2 MiB"],["12","shell","En ejecución","2.4 MiB"],["24","virtual-fs","En espera","0.8 MiB"],["31","lesson-daemon","En espera","0.5 MiB"]];
 const catalog=[["coreutils","Comandos básicos"],["nano","Editor de texto"],["grep","Búsqueda de texto"],["find","Búsqueda de archivos"],["tar","Archivos comprimidos"],["python-demo","Intérprete educativo"]];
 const root=document.querySelector<HTMLElement>(".sidebar"); const workspace=document.querySelector<HTMLElement>(".workspace");
@@ -13,7 +13,7 @@ if(root && workspace){
  const panel=document.createElement("section"); panel.id="lab-panel"; panel.className="lab-panel"; workspace.append(panel);
  function render(){ if(terminal) terminal.hidden=true; panel.hidden=false; panel.innerHTML="<header><small>NAVAJA / LAB</small><h2>"+labels[active]+"</h2></header>"+body(); bind(); }
  function body():string {
- if(active==="files") return '<div class="lab-card"><div class="lab-toolbar"><input id="lab-path" value="'+currentPath+'"><button id="lab-refresh">Actualizar</button><button id="lab-mkdir">Nueva carpeta</button><button id="lab-touch">Nuevo archivo</button></div><div id="lab-files">Cargando…</div><p>El explorador solo accede al sistema de archivos virtual.</p></div>';
+ if(active==="sessions") return "<div class=\\"lab-card\\"><div class=\\"lab-toolbar\\"><button id=\\"new-tab\\">＋ Nueva sesión</button></div><div>"+tabs.map(x=>"<button data-tab=\\""+x.id+"\\">tty"+x.id+"</button>").join("")+"</div><pre id=\\"tab-log\\">"+(tabs.find(x=>x.id===selectedTab)?.log||"")+"</pre><form id=\\"tab-form\\"><input id=\\"tab-command\\" placeholder=\\"Comando virtual\\"><button>Ejecutar</button></form></div>";\n if(active==="files") return '<div class="lab-card"><div class="lab-toolbar"><input id="lab-path" value="'+currentPath+'"><button id="lab-refresh">Actualizar</button><button id="lab-mkdir">Nueva carpeta</button><button id="lab-touch">Nuevo archivo</button></div><div id="lab-files">Cargando…</div><p>El explorador solo accede al sistema de archivos virtual.</p></div>';
  if(active==="processes") return '<div class="lab-card"><p>Procesos ficticios del laboratorio; no son procesos reales del dispositivo.</p><table><tr><th>PID</th><th>Proceso</th><th>Estado</th><th>Memoria</th></tr>'+proc.map(p=>"<tr>"+p.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("")+"</table></div>';
  if(active==="users") return '<div class="lab-card"><p>Cuentas y permisos simulados; no modifican usuarios del sistema operativo.</p><button id="lab-add-user">Añadir usuario</button><table><tr><th>Usuario</th><th>Grupo</th><th>Permisos</th></tr>'+accounts.map(u=>"<tr><td>"+u.name+"</td><td>"+u.group+"</td><td>"+u.permissions+"</td></tr>").join("")+"</table></div>';
  if(active==="packages") return '<div class="lab-grid">'+catalog.map(p=>'<article><b>'+p[0]+'</b><p>'+p[1]+'</p><button data-package="'+p[0]+'">'+(installed.has(p[0])?"Quitar":"Instalar")+'</button><small>'+(installed.has(p[0])?"Instalado":"Disponible")+'</small></article>').join("")+"</div>";
@@ -30,7 +30,7 @@ if(root && workspace){
  let toolShell:any=null;
  async function execute(cmd:string):Promise<string>{if(!toolShell){const module=await getToolShell();toolShell=new module.Shell();}const result=toolShell.execute(cmd);return result.output||"";}
  async function refresh(){const box=document.querySelector<HTMLElement>("#lab-files");if(!box)return;const out=await execute("ls "+currentPath);const entries=out.trim().split(/\\s{2,}/).filter(Boolean);box.innerHTML=entries.length?entries.map(n=>"<div class=\\\"file-row\\\">▤　"+n+"</div>").join(""):"<p>Directorio vacío</p>";}
- function bind(){
+ function bind(){\n document.querySelector("#new-tab")?.addEventListener("click",()=>{selectedTab=nextTab++;tabs.push({id:selectedTab,shell:null,log:""});render();});\n document.querySelectorAll<HTMLElement>("[data-tab]").forEach(b=>b.addEventListener("click",()=>{selectedTab=Number(b.dataset.tab);render();}));\n document.querySelector("#tab-form")?.addEventListener("submit",async e=>{e.preventDefault();const input=document.querySelector<HTMLInputElement>("#tab-command")!;const command=input.value.trim();if(!command)return;input.value="";const tab=tabs.find(x=>x.id===selectedTab)!;try{const module=await getToolShell();if(!tab.shell)tab.shell=new module.Shell();const result=tab.shell.execute(command);tab.log+="$ "+command+"\\n"+result.output;if(result.clear_screen)tab.log="";}catch{tab.log+="No se pudo cargar WebAssembly.\\n";}render();});
  document.querySelector("#lab-refresh")?.addEventListener("click",()=>{currentPath=(document.querySelector<HTMLInputElement>("#lab-path")?.value||currentPath);refresh();});
  document.querySelector("#lab-path")?.addEventListener("change",e=>{currentPath=(e.target as HTMLInputElement).value;});
  document.querySelector("#lab-mkdir")?.addEventListener("click",()=>{const n=prompt("Nombre de carpeta");if(n)execute("mkdir "+n).then(refresh);});
