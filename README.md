@@ -89,3 +89,7 @@ Commands are interpreted by the simulator. User input is never passed to a host 
 ## License
 
 A license has not been selected yet.
+
+### Enable the live GitHub Pages site once
+
+The workflow builds the app automatically, but GitHub requires the repository owner to enable Pages for this repository once: open **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source, and save. After that, pushes to `main` can deploy automatically. The workflow cannot change this repository-level setting because its Actions token does not have administration permission.
