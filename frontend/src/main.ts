@@ -1,4 +1,4 @@
-import "./style.css";\nimport "./lab";
+import "./style.css";
 
 interface CommandResult {
   output: string;
@@ -190,4 +190,4 @@ form.addEventListener("submit", async (event) => {
 languageButton.addEventListener("click", () => {
   setLanguage(language === "en" ? "es" : "en");
 });
-setLanguage("es");
+setLanguage("es");\nvoid import("./lab");
