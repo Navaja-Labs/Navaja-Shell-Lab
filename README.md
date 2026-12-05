@@ -15,6 +15,16 @@ Navaja Shell Lab is a browser-based laboratory for learning terminal fundamental
 - Browser interface in Spanish and English.
 - WebAssembly runtime with no local installation required for users.
 
+## Compatibility
+
+- **Browser app:** current versions of Firefox, Chromium-based browsers (Chrome, Edge, Brave), and Safari with WebAssembly and JavaScript modules enabled.
+- **Devices:** desktop, laptop, tablet and mobile browsers with responsive layouts.
+- **Operating systems:** Linux, Windows and macOS through a supported browser; no native installation is required to use the web app.
+- **Native engine:** portable C++20 source built with CMake and a compatible compiler on Linux, Windows or macOS. Platform-specific packaging is not yet provided.
+- **Older browsers:** unsupported if they lack WebAssembly, ES modules or modern DOM APIs.
+
+The browser build is deployed automatically to GitHub Pages after pushes to `main`. The app uses a repository-aware base path so its WebAssembly files also load correctly from the project site.
+
 ## Technology
 
 | Technology | Responsibility |
@@ -70,7 +80,7 @@ npm install
 npm run dev
 ```
 
-The WebAssembly build creates `navaja_shell.js` and `navaja_shell.wasm` in `frontend/public/wasm`. GitHub Actions builds both the native engine and browser version.
+The WebAssembly build creates `navaja_shell.js` and `navaja_shell.wasm` in `frontend/public/wasm`. GitHub Actions tests the native engine, builds the browser version, and deploys the web app to GitHub Pages.
 
 ## Safety model
 
