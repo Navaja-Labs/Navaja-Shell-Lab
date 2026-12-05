@@ -1,0 +1,10 @@
+build/
+cmake-build-*/
+frontend/node_modules/
+frontend/dist/
+*.wasm
+*.data
+*.js.map
+.DS_Store
+.vscode/
+.idea/
