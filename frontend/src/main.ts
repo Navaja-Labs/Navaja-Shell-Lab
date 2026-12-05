@@ -160,7 +160,9 @@ form.addEventListener("submit", async (event) => {
   const value = input.value.trim();
   if (!value || input.disabled) return;
 
-  print(`student@navaja:${shell ? shell.prompt().split(":")[1]?.replace(/\\$ $/, "") ?? "~" : "~"}$ ${value}`, "command-echo");
+  const currentPrompt = shell?.prompt() ?? "student@navaja:/home/student$ ";
+  const currentPath = currentPrompt.slice("student@navaja:".length, currentPrompt.lastIndexOf("$"));
+  print(`student@navaja:${currentPath === "/home/student" ? "~" : currentPath}$ ${value}`, "command-echo");
   input.value = "";
   input.disabled = true;
 
@@ -174,8 +176,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     const prompt = engine.prompt();
-    const match = prompt.match(/student@navaja:(.*)\\$ $/);
-    const path = match?.[1] ?? "/home/student";
+    const path = prompt.slice("student@navaja:".length, prompt.lastIndexOf("$"));
     promptPath.textContent = path === "/home/student" ? "~" : path;
     promptLabel.textContent = `student@navaja: ${path}`;
   } catch {
