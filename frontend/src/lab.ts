@@ -21,9 +21,15 @@ if(root && workspace){
  if(active==="themes") return '<div class="lab-grid">'+["dark","midnight","light"].map(v=>'<article><b>'+v+'</b><button data-theme="'+v+'">'+(chosenTheme===v?"✓ Seleccionado":"Aplicar")+'</button></article>').join("")+"</div>";
  return '<div class="lab-card"><p>Comandos disponibles en la terminal virtual:</p><table><tr><th>Comando</th><th>Descripción</th></tr>'+[["help","Ayuda"],["pwd","Ruta actual"],["ls","Listar archivos"],["cd","Cambiar directorio"],["mkdir","Crear carpeta"],["touch","Crear archivo"],["cat","Leer archivo"],["echo","Imprimir texto"],["whoami","Usuario actual"],["uname","Kernel simulado"],["clear","Limpiar terminal"]].map(p=>"<tr><td><code>"+p[0]+"</code></td><td>"+p[1]+"</td></tr>").join("")+"</table><p>El entorno limita la entrada a 4096 caracteres, el historial a 200 líneas y el sistema de archivos a 2048 nodos. No ejecuta comandos del equipo.</p></div>";
  }
- async function shell(){ const input=document.querySelector<HTMLInputElement>("#command"); if(!input) throw Error("Terminal unavailable"); input.focus(); input.dispatchEvent(new Event("focus")); const form=document.querySelector<HTMLFormElement>("#command-form"); if(!form) throw Error("Terminal form unavailable"); return new Promise<void>((resolve,reject)=>{const old=form.onsubmit;form.onsubmit=async e=>{e.preventDefault();try{await new Promise(r=>setTimeout(r,0)); resolve();}catch(err){reject(err);}finally{form.onsubmit=old;}};}); }
- async function execute(cmd:string):Promise<string>{ const input=document.querySelector<HTMLInputElement>("#command"); const form=document.querySelector<HTMLFormElement>("#command-form"); if(!input||!form) return "Terminal engine unavailable"; input.value=cmd; form.requestSubmit(); await new Promise(r=>setTimeout(r,60)); return "Comando enviado a la sesión activa."; }
- async function refresh(){const box=document.querySelector<HTMLElement>("#lab-files");if(!box)return;const out=await execute("ls "+currentPath);box.textContent=out+" · abre Terminal para ver el resultado detallado."; }
+ async function getToolShell():Promise<any>{
+ const url=import.meta.env.BASE_URL+"wasm/navaja_shell.js";
+ const imported=await import(/* @vite-ignore */url) as {default:(o?:{locateFile?:(p:string)=>string})=>Promise<any>};
+ const module=await imported.default({locateFile:p=>import.meta.env.BASE_URL+"wasm/"+p});
+ return module;
+ }
+ let toolShell:any=null;
+ async function execute(cmd:string):Promise<string>{if(!toolShell){const module=await getToolShell();toolShell=new module.Shell();}const result=toolShell.execute(cmd);return result.output||"";}
+ async function refresh(){const box=document.querySelector<HTMLElement>("#lab-files");if(!box)return;const out=await execute("ls "+currentPath);const entries=out.trim().split(/\\s{2,}/).filter(Boolean);box.innerHTML=entries.length?entries.map(n=>"<div class=\\\"file-row\\\">▤　"+n+"</div>").join(""):"<p>Directorio vacío</p>";}
  function bind(){
  document.querySelector("#lab-refresh")?.addEventListener("click",()=>{currentPath=(document.querySelector<HTMLInputElement>("#lab-path")?.value||currentPath);refresh();});
  document.querySelector("#lab-path")?.addEventListener("change",e=>{currentPath=(e.target as HTMLInputElement).value;});
