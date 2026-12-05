@@ -1,4 +1,4 @@
-import "./style.css";
+import "./style.css";\nimport "./lab";
 
 interface CommandResult {
   output: string;
