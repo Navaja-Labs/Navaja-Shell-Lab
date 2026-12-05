@@ -82,23 +82,25 @@ std::string VirtualFileSystem::read(const std::string& path) const {
 bool VirtualFileSystem::make_directory(const std::string& path) {
     auto [parent, name] = resolve_parent(path);
     if (!parent || parent->kind != Node::Kind::Directory || name.empty()
-        || parent->children.contains(name)) return false;
+        || parent->children.contains(name) || node_count_ >= MaxNodes) return false;
     auto node = std::make_shared<Node>();
     node->kind = Node::Kind::Directory;
     node->name = name;
     parent->children.emplace(name, std::move(node));
+    ++node_count_;
     return true;
 }
 
 bool VirtualFileSystem::create_file(const std::string& path, const std::string& content) {
     auto [parent, name] = resolve_parent(path);
     if (!parent || parent->kind != Node::Kind::Directory || name.empty()
-        || parent->children.contains(name)) return false;
+        || parent->children.contains(name) || node_count_ >= MaxNodes) return false;
     auto node = std::make_shared<Node>();
     node->kind = Node::Kind::File;
     node->name = name;
     node->content = content;
     parent->children.emplace(name, std::move(node));
+    ++node_count_;
     return true;
 }
 
