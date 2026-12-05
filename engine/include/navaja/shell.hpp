@@ -22,7 +22,6 @@ public:
 private:
     VirtualFileSystem filesystem_;
     std::string username_{"student"};
-    std::vector<std::string> history_;
 
     [[nodiscard]] std::vector<std::string> tokenize(const std::string& input) const;
 };
