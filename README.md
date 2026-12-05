@@ -82,7 +82,7 @@ npm run dev
 
 The WebAssembly build creates `navaja_shell.js` and `navaja_shell.wasm` in `frontend/public/wasm`. GitHub Actions tests the native engine, builds the browser version, and deploys the web app to GitHub Pages.
 
-## Safety model
+## Browser workspace\n\nThe workspace adds a virtual file browser, simulated process monitor, simulated user and permission manager, local package catalog, script runner, selectable themes and integrated command guide. Process, user, permission and package states are educational simulations and never control the host operating system. Script commands are sent to the virtual shell only.\n\n## Safety model
 
 Commands are interpreted by the simulator. User input is never passed to a host shell, arbitrary host processes are never started, and the real filesystem is never modified.
 
