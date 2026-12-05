@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <map>
 #include <memory>
 #include <string>
@@ -29,6 +30,8 @@ public:
 private:
     std::shared_ptr<Node> root_;
     std::string cwd_{"/home/student"};
+    std::size_t node_count_{1};
+    static constexpr std::size_t MaxNodes = 2048;
 
     [[nodiscard]] std::string normalize(const std::string& path) const;
     [[nodiscard]] std::shared_ptr<Node> resolve(const std::string& path) const;
