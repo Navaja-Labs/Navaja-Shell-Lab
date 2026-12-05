@@ -1,13 +1,11 @@
 #include "navaja/shell.hpp"
 
-#include <sstream>
 
 namespace navaja {
 
 Shell::Shell() = default;
 
 std::vector<std::string> Shell::tokenize(const std::string& input) const {
-    std::istringstream stream(input);
     std::vector<std::string> tokens;
     std::string token;
     char quote = '\0';
