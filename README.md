@@ -51,4 +51,4 @@ Commands are interpreted by the simulator. The project must never pass user inpu
 
 ## License
 
-GNU General Public License v3.0. See [LICENSE](LICENSE).
+A license has not been selected yet.
